@@ -1,0 +1,81 @@
+{% extends 'fraud_monitor/base_dashboard.html' %}
+
+{% block title %}Settings | Mobile Money Monitor{% endblock %}
+
+{% block dashboard_content %}
+<header class="page-header"><h1>Settings</h1></header>
+<div class="settings-layout">
+    <section class="settings-section surface">
+        <h2>Profile</h2>
+        <p class="settings-description">How you appear to others in your organisation.</p>
+        <form method="post" class="settings-form">
+            {% csrf_token %}<input type="hidden" name="section" value="profile">
+            {% for field in profile_form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            </div>
+            {% endfor %}
+            {% for error in profile_form.non_field_errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            <div class="settings-actions"><button class="button button-primary" type="submit">Save profile</button></div>
+        </form>
+    </section>
+
+    <section class="settings-section surface">
+        <h2>Password</h2>
+        <p class="settings-description">Use a password you do not use anywhere else.</p>
+        <form method="post" class="settings-form">
+            {% csrf_token %}<input type="hidden" name="section" value="password">
+            {% for field in password_form %}
+            <div class="form-field{% if field.name == 'old_password' %} full{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            </div>
+            {% endfor %}
+            {% for error in password_form.non_field_errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            <div class="settings-actions"><button class="button" type="submit">Update password</button></div>
+        </form>
+    </section>
+
+    <section class="settings-section surface">
+        <h2>Preferences</h2>
+        <p class="settings-description">How dates, times and amounts are shown to you.</p>
+        <form method="post" class="settings-form">
+            {% csrf_token %}<input type="hidden" name="section" value="preferences">
+            {% for field in preferences_form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            </div>
+            {% endfor %}
+            {% for error in preferences_form.non_field_errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            <div class="settings-actions"><button class="button" type="submit">Save preferences</button></div>
+        </form>
+    </section>
+
+    <section class="settings-section surface">
+        <h2>Notifications</h2>
+        <p class="settings-description">Choose which emails you receive.</p>
+        <form method="post" class="settings-form">
+            {% csrf_token %}<input type="hidden" name="section" value="notifications">
+            <div class="form-field full">
+                {% for field in notifications_form %}
+                <label class="check-row" for="{{ field.id_for_label }}">{{ field }}{{ field.label }}</label>
+                {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+                {% endfor %}
+            </div>
+            {% for error in notifications_form.non_field_errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            <div class="settings-actions"><button class="button" type="submit">Save notifications</button></div>
+        </form>
+    </section>
+
+    <section class="settings-section surface">
+        <h2>Account</h2>
+        <p class="settings-description">Signed in as {{ request.user.get_username }}.</p>
+        <form method="post" action="{% url 'fraud_monitor:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button">Sign out</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

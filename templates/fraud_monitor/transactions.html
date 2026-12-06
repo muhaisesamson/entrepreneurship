@@ -1,0 +1,45 @@
+{% extends 'fraud_monitor/base_dashboard.html' %}
+
+{% block title %}Transactions | Mobile Money Monitor{% endblock %}
+
+{% block dashboard_content %}
+<header class="page-header"><h1>Transactions</h1></header>
+<details class="surface submission-panel">
+    <summary>Submit transaction</summary>
+    <form method="post" action="{% url 'fraud_monitor:submit_transaction' %}" class="settings-form transaction-submit-form">
+        {% csrf_token %}
+        {% for field in submission_form %}
+        <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+        </div>
+        {% endfor %}
+        <div class="settings-actions"><button class="button button-primary" type="submit">Process transaction</button></div>
+    </form>
+</details>
+<form method="get" class="filter-form">
+    {% for field in filter_form %}
+    <div class="filter-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="filter-actions"><button class="button" type="submit">Apply filters</button></div>
+</form>
+<a class="clear-link" href="{% url 'fraud_monitor:transactions' %}">Clear filters</a>
+<div class="count-text">{{ count_text }}</div>
+{% include 'fraud_monitor/partials/transaction_table.html' with transactions=transactions show_agent=False only %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Transaction pages">
+    {% if page_obj.has_previous %}<a href="{{ navigation_urls.previous }}">Previous</a>{% endif %}
+    {% for page in page_links %}
+        {% if page.ellipsis %}<span aria-hidden="true">&hellip;</span>
+        {% elif page.current %}<span aria-current="page">{{ page.number }}</span>
+        {% else %}<a href="{{ page.url }}">{{ page.number }}</a>{% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}<a href="{{ navigation_urls.next }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

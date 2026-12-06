@@ -1,0 +1,99 @@
+{% extends 'fraud_monitor/base_dashboard.html' %}
+
+{% block title %}Fraud Anomalies | Mobile Money Monitor{% endblock %}
+
+{% block dashboard_content %}
+<header class="page-header">
+    <h1>Fraud Anomalies</h1>
+    <p>A fraud prediction is an automated risk indicator, not confirmation of fraud. Review each flagged transaction before drawing conclusions.</p>
+</header>
+<form method="get" class="filter-form anomaly-filter-form">
+    {% for field in filter_form %}
+    <div class="filter-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="filter-actions"><button class="button" type="submit">Apply filters</button></div>
+</form>
+<a class="clear-link" href="{% url 'fraud_monitor:anomalies' %}">Clear filters</a>
+
+<div class="anomaly-layout">
+    <section class="surface table-wrap anomaly-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Reference</th><th>Amount</th><th>Fraud probability</th>
+                    <th>Prediction</th><th>Transaction time</th><th>Review status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for anomaly in anomalies %}
+                <tr{% if selected.pk == anomaly.record.pk %} class="selected"{% endif %}>
+                    <td><a href="{{ anomaly.detail_url }}">{{ anomaly.record.reference }}</a></td>
+                    <td>UGX {{ anomaly.record.amount|floatformat:2 }}</td>
+                    <td>{{ anomaly.probability_percent|floatformat:2 }}%</td>
+                    <td>Fraud</td>
+                    <td>{{ anomaly.record.transaction_timestamp|date:"d M Y, H:i:s" }}</td>
+                    <td>{{ anomaly.review_status }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6"><div class="empty-state">No flagged transactions match these filters.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Anomaly pages">
+            {% if page_obj.has_previous %}<a href="{{ navigation_urls.previous }}">Previous</a>{% endif %}
+            {% for page in page_links %}
+                {% if page.ellipsis %}<span aria-hidden="true">&hellip;</span>
+                {% elif page.current %}<span aria-current="page">{{ page.number }}</span>
+                {% else %}<a href="{{ page.url }}">{{ page.number }}</a>{% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}<a href="{{ navigation_urls.next }}">Next</a>{% endif %}
+        </nav>
+        {% endif %}
+    </section>
+
+    <aside class="detail-card surface">
+        {% if selected %}
+        <h2>Anomaly detail</h2>
+        <div class="anomaly-detail-heading">
+            <strong>{{ selected.reference }}</strong>
+            <span class="severity-badge severity-high">Predicted fraud</span>
+        </div>
+        <p class="detail-reason">Fraud probability: {{ selected_probability_percent|floatformat:2 }}%</p>
+        <dl class="detail-facts">
+            <div><dt>Prediction</dt><dd>Fraud</dd></div>
+            <div><dt>Amount</dt><dd>UGX {{ selected.amount|floatformat:2 }}</dd></div>
+            <div><dt>Type</dt><dd>{{ selected.get_transaction_type_display }}</dd></div>
+            <div><dt>Transaction time</dt><dd>{{ selected.transaction_timestamp|date:"d M Y, H:i:s" }}</dd></div>
+            <div><dt>Review status</dt><dd>{% if selected_review %}{{ selected_review.get_status_display }}{% else %}Awaiting review{% endif %}</dd></div>
+            {% if selected_review.reviewed_by %}<div><dt>Reviewed by</dt><dd>{{ selected_review.reviewed_by.get_username }}</dd></div>{% endif %}
+            {% if selected_review.reviewed_at %}<div><dt>Reviewed at</dt><dd>{{ selected_review.reviewed_at|date:"d M Y, H:i:s" }}</dd></div>{% endif %}
+        </dl>
+        {% if can_review %}
+            {% if not selected_review or selected_review.status == 'AWAITING_REVIEW' %}
+            <form method="post" action="{% url 'fraud_monitor:review_anomaly' selected.pk %}" class="review-actions">
+                {% csrf_token %}
+                <button class="button" name="status" value="UNDER_INVESTIGATION">Mark under investigation</button>
+                <button class="button" name="status" value="CONFIRMED_FRAUD">Confirm fraud</button>
+                <button class="button" name="status" value="REVIEWED_NOT_FRAUD">Mark not fraudulent</button>
+            </form>
+            {% elif selected_review.status == 'UNDER_INVESTIGATION' %}
+            <form method="post" action="{% url 'fraud_monitor:review_anomaly' selected.pk %}" class="review-actions">
+                {% csrf_token %}
+                <button class="button" name="status" value="CONFIRMED_FRAUD">Confirm fraud</button>
+                <button class="button" name="status" value="REVIEWED_NOT_FRAUD">Mark not fraudulent</button>
+            </form>
+            {% endif %}
+        {% endif %}
+        <div class="detail-disclaimer"><strong>Automated risk indicator.</strong><br>A model prediction alone does not establish fraud. Review decisions are recorded separately.</div>
+        {% else %}
+        <h2>Anomaly detail</h2>
+        <div class="empty-state">No transactions are currently flagged by a completed fraud prediction.</div>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+<aside class="sidebar">
+    <a class="brand" href="{% url 'fraud_monitor:overview' %}">
+        <span>Mobile Money</span>
+        <strong>Monitor</strong>
+    </a>
+    <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="{% url 'fraud_monitor:overview' %}" class="nav-link {% if request.resolver_match.url_name == 'overview' %}active{% endif %}">Overview</a>
+        <a href="{% url 'fraud_monitor:transactions' %}" class="nav-link {% if request.resolver_match.url_name == 'transactions' %}active{% endif %}">Transactions</a>
+        <a href="{% url 'fraud_monitor:anomalies' %}" class="nav-link {% if request.resolver_match.url_name == 'anomalies' %}active{% endif %}">Fraud Anomalies</a>
+        <a href="{% url 'fraud_monitor:analytics' %}" class="nav-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">Analytics</a>
+        <a href="{% url 'fraud_monitor:settings' %}" class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">Settings</a>
+    </nav>
+    {% if request.user.is_authenticated %}
+    <form method="post" action="{% url 'fraud_monitor:logout' %}" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="nav-link logout-link">Sign out</button>
+    </form>
+    {% endif %}
+</aside>

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block body_class %}dashboard-body{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    {% include 'fraud_monitor/partials/navigation.html' %}
+    <main class="main-content">
+        {% for message in messages %}<p class="saved-message">{{ message }}</p>{% endfor %}
+        {% block dashboard_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

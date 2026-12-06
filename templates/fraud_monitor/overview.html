@@ -1,0 +1,38 @@
+{% extends 'fraud_monitor/base_dashboard.html' %}
+
+{% block title %}Overview | Mobile Money Monitor{% endblock %}
+
+{% block dashboard_content %}
+<header class="page-header"><h1>Overview</h1></header>
+<section>
+    <div class="section-heading">
+        <h2>Recent transactions</h2>
+        <a class="text-link" href="{% url 'fraud_monitor:transactions' %}">View all transactions</a>
+    </div>
+    {% include 'fraud_monitor/partials/transaction_table.html' with transactions=recent_transactions show_agent=False only %}
+</section>
+<section class="overview-stats" aria-label="Overview statistics">
+    <article><span>Total transactions</span><strong>{{ stats.total_transactions }}</strong></article>
+    <article><span>Flagged transactions</span><strong>{{ stats.flagged_transactions }}</strong></article>
+    <article><span>Confirmed fraud</span><strong>{{ stats.confirmed_transactions }}</strong></article>
+    <article><span>Awaiting review</span><strong>{{ stats.awaiting_review }}</strong></article>
+    <article><span>Total value</span><strong>{{ stats.total_value }}</strong></article>
+    <article><span>Fraud-related value</span><strong>{{ stats.fraud_value }}</strong></article>
+</section>
+<section class="metric-grid" aria-label="Today's cash activity">
+    <article class="metric-card surface">
+        <div class="metric-label">Deposits today</div>
+        <div class="metric-value">{{ stats.deposits_today }}</div>
+        <div class="chart-area" aria-label="Deposits today visualization">
+            <span class="chart-bar deposit" style="height:23%"></span><span class="chart-bar deposit" style="height:41%"></span><span class="chart-bar deposit" style="height:66%"></span><span class="chart-bar deposit" style="height:51%"></span><span class="chart-bar deposit" style="height:84%"></span><span class="chart-bar deposit" style="height:69%"></span><span class="chart-bar deposit" style="height:89%"></span><span class="chart-bar deposit" style="height:57%"></span>
+        </div>
+    </article>
+    <article class="metric-card surface">
+        <div class="metric-label">Withdrawals today</div>
+        <div class="metric-value">{{ stats.withdrawals_today }}</div>
+        <div class="chart-area" aria-label="Withdrawals today visualization">
+            <span class="chart-bar withdrawal" style="height:24%"></span><span class="chart-bar withdrawal" style="height:44%"></span><span class="chart-bar withdrawal" style="height:73%"></span><span class="chart-bar withdrawal" style="height:55%"></span><span class="chart-bar withdrawal" style="height:92%"></span><span class="chart-bar withdrawal" style="height:78%"></span><span class="chart-bar withdrawal" style="height:68%"></span><span class="chart-bar withdrawal" style="height:63%"></span>
+        </div>
+    </article>
+</section>
+{% endblock %}

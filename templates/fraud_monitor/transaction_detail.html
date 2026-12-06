@@ -1,0 +1,46 @@
+{% extends 'fraud_monitor/base_dashboard.html' %}
+
+{% block title %}{{ transaction.reference }} | Mobile Money Monitor{% endblock %}
+
+{% block dashboard_content %}
+<header class="page-header">
+    <h1>Transaction details</h1>
+    <a class="clear-link" href="{% url 'fraud_monitor:transactions' %}">Back to transactions</a>
+</header>
+
+<section class="surface detail-card">
+    <h2>{{ transaction.reference }}</h2>
+    <dl class="detail-facts">
+        <div><dt>Type</dt><dd>{{ transaction.get_transaction_type_display }}</dd></div>
+        <div><dt>Amount</dt><dd>UGX {{ transaction.amount|floatformat:2 }}</dd></div>
+        <div><dt>Timestamp</dt><dd>{{ transaction.transaction_timestamp|date:"d M Y, H:i:s" }}</dd></div>
+        <div><dt>Status</dt><dd>{% include 'fraud_monitor/partials/status_badge.html' with status=transaction_status only %}</dd></div>
+        <div><dt>Initiator balance</dt><dd>UGX {{ transaction.old_bal_initiator|floatformat:2 }} &rarr; UGX {{ transaction.new_bal_initiator|floatformat:2 }}</dd></div>
+        <div><dt>Recipient balance</dt><dd>UGX {{ transaction.old_bal_recipient|floatformat:2 }} &rarr; UGX {{ transaction.new_bal_recipient|floatformat:2 }}</dd></div>
+    </dl>
+</section>
+
+<section class="surface detail-card">
+    <h2>Prediction history</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Predicted at</th><th>Result</th><th>Fraud probability</th><th>Model</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for prediction in predictions %}
+                <tr>
+                    <td>{{ prediction.predicted_at|date:"d M Y, H:i:s" }}</td>
+                    <td>{{ prediction.get_prediction_label_display }}</td>
+                    <td>{{ prediction.fraud_probability|floatformat:4 }}</td>
+                    <td>{{ prediction.model_type }} ({{ prediction.model_identifier }})</td>
+                    <td>{% include 'fraud_monitor/partials/status_badge.html' with status=prediction.get_status_display only %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5"><div class="empty-state">No predictions have been recorded for this transaction.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

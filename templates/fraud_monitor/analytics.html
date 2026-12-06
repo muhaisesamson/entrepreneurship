@@ -1,0 +1,138 @@
+{% extends 'fraud_monitor/base_dashboard.html' %}
+
+{% block title %}Analytics | Mobile Money Monitor{% endblock %}
+
+{% block dashboard_content %}
+<header class="page-header"><h1>Analytics</h1></header>
+<form method="get" class="period-form analytics-filter-form">
+    {% for field in filter_form %}
+    <div class="filter-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+    </div>
+    {% endfor %}
+    <button class="button" type="submit">Apply range</button>
+</form>
+<div class="period-bar">
+    <span class="count-text">Showing {{ date_from|date:"d M Y" }} to {{ date_to|date:"d M Y" }}</span>
+</div>
+
+<section class="overview-stats" aria-label="Analytics summary">
+    <article><span>Total transaction volume</span><strong>{{ totals.transaction_count }}</strong></article>
+    <article><span>Total transaction value</span><strong>UGX {{ totals.transaction_value|floatformat:2 }}</strong></article>
+    <article><span>Flagged transactions (predicted fraud)</span><strong>{{ totals.flagged_count }}</strong></article>
+    <article><span>Confirmed fraud</span><strong>{{ totals.confirmed_count }}</strong></article>
+</section>
+
+<section class="analytics-grid">
+    <article class="analytics-card surface wide">
+        <h2>Transaction trends</h2>
+        <p class="subtitle">Database transactions per day in the selected range.</p>
+        {% if has_transactions %}
+        <div class="plot analytics-trend-plot" role="img" aria-label="Daily transaction counts">
+            <div class="plot-bars">
+                {% for point in transaction_trend %}
+                <span class="bar volume" style="height: {{ point.height }}%" title="{{ point.label }}: {{ point.value }} transactions"></span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="x-labels">{% for point in transaction_trend %}{% if point.show_label %}<span>{{ point.label }}</span>{% endif %}{% endfor %}</div>
+        {% else %}<div class="empty-state">No transactions in this date range.</div>{% endif %}
+    </article>
+
+    <article class="analytics-card surface wide">
+        <h2>Transaction value trends</h2>
+        <p class="subtitle">Total transaction value per day, in UGX.</p>
+        {% if has_transactions %}
+        <div class="plot analytics-trend-plot" role="img" aria-label="Daily transaction value">
+            <div class="plot-bars">
+                {% for point in transaction_value_trend %}
+                <span class="bar deposit" style="height: {{ point.height }}%" title="{{ point.label }}: UGX {{ point.value|floatformat:2 }}"></span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="x-labels">{% for point in transaction_value_trend %}{% if point.show_label %}<span>{{ point.label }}</span>{% endif %}{% endfor %}</div>
+        {% else %}<div class="empty-state">No transaction values in this date range.</div>{% endif %}
+    </article>
+
+    <article class="analytics-card surface">
+        <h2>Transactions by type</h2>
+        <p class="subtitle">Count and value for each recorded transaction type.</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Type</th><th>Count</th><th>Total value</th></tr></thead>
+                <tbody>
+                    {% for row in transaction_types %}
+                    <tr><td>{{ row.label }}</td><td>{{ row.count }}</td><td>UGX {{ row.value|floatformat:2 }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="analytics-card surface">
+        <h2>Transaction counts by type</h2>
+        <p class="subtitle">Relative transaction counts in the selected range.</p>
+        <div class="plot">
+            <div class="plot-bars">
+                {% for row in transaction_types %}
+                <span class="bar volume" style="height: {{ row.count_height }}%" title="{{ row.label }}: {{ row.count }}"></span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="x-labels">{% for row in transaction_types %}<span>{{ row.label }}</span>{% endfor %}</div>
+    </article>
+
+    <article class="analytics-card surface">
+        <h2>Prediction distribution</h2>
+        <p class="subtitle">Latest completed model prediction per transaction. Predicted fraud is not confirmed fraud.</p>
+        <div class="totals">
+            <div class="total-item"><span>Predicted fraud</span><strong>{{ totals.predicted_fraud_count }}</strong></div>
+            <div class="total-item"><span>Predicted not fraud</span><strong>{{ totals.predicted_legitimate_count }}</strong></div>
+        </div>
+    </article>
+
+    <article class="analytics-card surface">
+        <h2>Fraud trends</h2>
+        <p class="subtitle">Transactions whose latest completed prediction is fraud, per day.</p>
+        {% if has_predictions %}
+        <div class="plot analytics-trend-plot" role="img" aria-label="Daily predicted fraud counts">
+            <div class="plot-bars">
+                {% for point in fraud_trend %}
+                <span class="bar anomaly" style="height: {{ point.height }}%" title="{{ point.label }}: {{ point.value }} predicted fraud"></span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="x-labels">{% for point in fraud_trend %}{% if point.show_label %}<span>{{ point.label }}</span>{% endif %}{% endfor %}</div>
+        {% else %}<div class="empty-state">No fraud predictions in this date range.</div>{% endif %}
+    </article>
+
+    <article class="analytics-card surface">
+        <h2>Fraud probability distribution</h2>
+        <p class="subtitle">Latest completed prediction probability buckets.</p>
+        {% if has_predictions %}<div class="plot">
+            <div class="plot-bars">
+                {% for bucket in probability_distribution %}
+                <span class="bar anomaly" style="height: {{ bucket.height }}%" title="{{ bucket.label }}: {{ bucket.count }}"></span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="x-labels">{% for bucket in probability_distribution %}<span>{{ bucket.label }}</span>{% endfor %}</div>
+        {% else %}<div class="empty-state">No completed predictions in this date range.</div>{% endif %}
+    </article>
+
+    <article class="analytics-card surface">
+        <h2>Transaction value by type</h2>
+        <p class="subtitle">Relative total transaction value in UGX.</p>
+        <div class="plot">
+            <div class="plot-bars">
+                {% for row in transaction_types %}
+                <span class="bar deposit" style="height: {{ row.value_height }}%" title="{{ row.label }}: UGX {{ row.value|floatformat:2 }}"></span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="x-labels">{% for row in transaction_types %}<span>{{ row.label }}</span>{% endfor %}</div>
+    </article>
+</section>
+{% endblock %}
